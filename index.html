@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>체육관 이용 신청 | 하노이한국국제학교</title>
+<style>
+/* 학교 색은 아래 세 줄만 바꾸면 사이트 전체에 적용돼요 */
+:root{
+  --school:#1B3F7A;       /* 메인 색 (상단 메뉴, 버튼, 표 머리글) */
+  --school-dark:#122B55;  /* 메인 색보다 진한 색 (버튼 눌렀을 때, 강조) */
+  --school-tint:#EAF0F9;  /* 메인 색의 아주 연한 색 (표 머리글 배경, 안내 상자) */
+  --ink:#222;--muted:#666;--line:#D4D8DE;--bg:#F5F6F8;--ok:#1E7B4F;--bad:#C0392F;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.65;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+
+/* 상단 */
+.site{background:#fff;border-bottom:1px solid var(--line)}
+.head{display:flex;align-items:center;min-height:68px}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand .ko{font-size:1.25rem;font-weight:800;color:var(--school);letter-spacing:-.01em}
+.brand .en{font-size:.74rem;color:var(--muted);margin-top:2px}
+.gnb{background:var(--school)}
+.gnb .wrap{display:flex}
+.gnb button{flex:0 0 auto;min-width:130px;min-height:48px;padding:0 20px;font:inherit;font-weight:700;color:#fff;background:transparent;border:0;border-bottom:4px solid transparent;border-radius:0;cursor:pointer}
+.gnb button[aria-selected=true]{background:var(--school-dark);border-bottom-color:#fff}
+.gnb button:hover{background:var(--school-dark)}
+@media (max-width:520px){.gnb button{flex:1;min-width:0}}
+
+.titlebar{background:#fff;border-bottom:1px solid var(--line)}
+.titlebar .wrap{padding-top:22px;padding-bottom:18px}
+h1{margin:0;font-size:1.5rem;padding-left:12px;border-left:5px solid var(--school);line-height:1.25}
+.titlebar p{margin:8px 0 0 17px;color:var(--muted)}
+
+main.wrap{padding-top:20px;padding-bottom:40px}
+.status{font-size:.84rem;color:var(--muted);margin:0 0 14px}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:6px}
+.status.live::before{background:var(--ok)} .status.error::before{background:var(--bad)}
+
+h2{font-size:1.05rem;margin:0 0 8px;color:var(--school-dark)}
+.box{background:#fff;border:1px solid var(--line);padding:18px}
+.box+.box,.box+p,p+.box{margin-top:16px}
+
+/* 게시판식 표 */
+table{width:100%;border-collapse:collapse}
+table.form{border-top:2px solid var(--school)}
+table.form th{width:96px;background:var(--school-tint);text-align:left;font-weight:700;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.form td{padding:8px 12px;border-bottom:1px solid var(--line)}
+table.list{border-top:2px solid var(--school)}
+table.list th{background:var(--school-tint);font-size:.88rem;padding:10px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.list td{padding:11px 6px;border-bottom:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+table.list td.g{font-weight:700;text-align:left;padding-left:12px}
+table.list th.g{text-align:left;padding-left:12px}
+table.list td.r{text-align:right;padding-right:12px;font-weight:700;color:var(--school);white-space:nowrap}
+table.list td.r small{display:block;color:var(--muted);font-weight:500;font-size:.8rem}
+table.list td.r small.sub{font-size:.76rem}
+table.list th.r{text-align:right;padding-right:12px}
+.total{display:flex;justify-content:space-between;padding:12px 12px 0;font-weight:700}
+
+input[type=text],select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid #B9BFC9;border-radius:2px;padding:8px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #F2A900;outline-offset:1px}
+.btns{margin-top:18px;text-align:center}
+.primary{font:inherit;font-weight:700;min-width:180px;min-height:48px;padding:0 24px;background:var(--school);color:#fff;border:0;border-radius:2px;cursor:pointer}
+.primary:hover{background:var(--school-dark)}
+.primary:disabled{opacity:.5;cursor:default}
+.msg{margin:12px 0 0;text-align:center;font-weight:700;min-height:1.6em}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.note{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.count{margin:14px 0 0;color:var(--muted)}
+.perk{background:var(--school-tint);border:1px solid #C9D6EC;padding:14px 16px;margin-top:16px}
+.perk p{margin:0 0 6px;font-size:.94rem} .perk p:last-child{margin-bottom:0}
+.perk .t{font-weight:800;color:var(--school-dark)}
+[hidden]{display:none!important}
+
+footer{background:#fff;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem;padding:18px 0 28px}
+footer b{color:var(--ink)}
+footer p{margin:2px 0}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap head">
+    <div class="brand">
+      <span class="ko">하노이한국국제학교</span>
+      <span class="en">Korean International School in Hanoi</span>
+    </div>
+  </div>
+  <nav class="gnb" aria-label="메뉴">
+    <div class="wrap" role="tablist">
+      <button type="button" role="tab" id="tab-form" aria-selected="true" aria-controls="p-form">신청하기</button>
+      <button type="button" role="tab" id="tab-res" aria-selected="false" aria-controls="p-res">배분 결과</button>
+    </div>
+  </nav>
+</header>
+
+<div class="titlebar">
+  <div class="wrap">
+    <h1>체육관 이용 신청</h1>
+    <p>신청하면 바로 집계되고, 학년별 이용 시간이 자동으로 정해져요.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="status" id="status">연결 중...</p>
+
+  <div id="p-form" role="tabpanel" aria-labelledby="tab-form">
+    <form class="box" id="form" autocomplete="off">
+      <h2>신청서</h2>
+      <table class="form">
+        <tbody>
+          <tr><th scope="row"><label for="name">이름</label></th>
+              <td><input id="name" type="text" maxlength="20" required placeholder="이름을 적어 주세요"></td></tr>
+          <tr><th scope="row"><label for="grade">학년</label></th>
+              <td><select id="grade" required></select></td></tr>
+        </tbody>
+      </table>
+      <div class="btns"><button class="primary" id="send" type="submit" disabled>신청하기</button></div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <p class="note" style="text-align:center">같은 학년, 같은 이름으로는 한 번만 신청할 수 있어요.</p>
+    </form>
+    <p class="count">지금까지 <b id="cnt">0</b>명이 신청했어요.</p>
+    <div class="perk" id="perk-form" hidden></div>
+  </div>
+
+  <div id="p-res" role="tabpanel" aria-labelledby="tab-res" hidden>
+    <div class="box">
+      <h2>학년별 배분 시간</h2>
+      <table class="list">
+        <thead><tr><th class="g">학년</th><th>신청</th><th>지난달 이용</th><th class="r">배분 시간</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="total"><span>합계 (총 <span id="tot"></span>)</span><span id="sum"></span></div>
+      <p class="note" id="empty"></p>
+    </div>
+    <div class="perk" id="perk-res"></div>
+    <p class="note" id="how"></p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>하노이한국국제학교</b> Đường Lê Đức Thọ kéo dài, Mai Dịch, Cầu Giấy, Hà Nội, Việt Nam</p>
+    <p>이 페이지는 학생 활동으로 만든 체육관 이용 신청 페이지이고, 학교 공식 홈페이지가 아니에요.</p>
+  </div>
+</footer>
+
+<script type="module">
+/* ===== 설정 (여기만 바꾸면 돼요) ===== */
+const TOTAL_HOURS = 10;       // 학년들에게 나눌 총 시간 (시간)
+const USAGE_WEIGHT = 0.5;     // 지난달 실제 이용을 반영하는 비율 (0 ~ 1). 0.5면 신청 50%, 지난달 이용 50%
+// 지난달 학년별 실제 이용 인원. 아직 조사하지 않았으면 전부 0으로 두세요 (0이면 반영하지 않아요).
+const LAST_MONTH_USAGE = { 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0 };
+const FIREBASE_CONFIG = null; // Firebase 설정을 붙여넣으면 실시간 모드, null이면 테스트 모드
+// 특별 혜택: pct만큼 비중에 더해줘요 (0이면 꺼짐). reason은 화면에 그대로 안내돼요.
+const SPECIAL = [
+  { grade: 12, pct: 20, reason: '졸업 전 마지막 학기라서' },
+  { grade: 7,  pct: 0,  reason: '처음 이용하는 학년이라서' }
+];
+/* ==================================== */
+
+const GRADES = [7, 8, 9, 10, 11, 12];
+const $ = id => document.getElementById(id);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const fmt = m => { const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h}시간 ${r}분` : h ? `${h}시간` : `${r}분`; };
+const docId = (grade, name) => grade + '_' + name.trim().replace(/[\s\/.]+/g, '');
+
+/* ---------- 저장소 ---------- */
+let backend = null, mode = 'local';
+
+function localBackend() {
+  const KEY = 'gym-requests-local-v1';
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const listeners = [];
+  const emit = () => listeners.forEach(f => f(read()));
+  window.addEventListener('storage', emit);
+  return {
+    async submit(name, grade) {
+      const list = read(), id = docId(grade, name);
+      if (list.some(x => x.id === id)) { const e = new Error('dup'); e.code = 'dup'; throw e; }
+      list.push({ id, name, grade });
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      emit();
+    },
+    subscribe(cb) { listeners.push(cb); cb(read()); }
+  };
+}
+
+async function firebaseBackend(cfg) {
+  const base = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const { initializeApp } = await import(base + 'firebase-app.js');
+  const fs = await import(base + 'firebase-firestore.js');
+  const db = fs.getFirestore(initializeApp(cfg));
+  return {
+    async submit(name, grade) {
+      try {
+        await fs.setDoc(fs.doc(db, 'requests', docId(grade, name)), { name: name.trim(), grade, at: fs.serverTimestamp() });
+      } catch (e) {
+        if (e && e.code === 'permission-denied') { const d = new Error('dup'); d.code = 'dup'; throw d; }
+        throw e;
+      }
+    },
+    subscribe(cb, onError) {
+      fs.onSnapshot(fs.collection(db, 'requests'), snap => cb(snap.docs.map(d => d.data())), onError);
+    }
+  };
+}
+
+/* ---------- 계산 ---------- */
+const ACTIVE = SPECIAL.filter(x => x.pct > 0);
+const usagePct = Math.round(USAGE_WEIGHT * 100);
+
+// 신청 비중과 지난달 이용 비중을 섞어서 학년별 기본 비중을 만들어요
+function baseShare(cnt, use) {
+  const c = sum(cnt), u = sum(use);
+  if (c && u) return cnt.map((x, i) => (1 - USAGE_WEIGHT) * x / c + USAGE_WEIGHT * use[i] / u);
+  if (c) return cnt.map(x => x / c);
+  if (u) return use.map(x => x / u);
+  return cnt.map(() => 1 / 6);
+}
+
+function split(share0, mult, T) {
+  let share = share0.map((x, i) => x * mult[i]);
+  const t = sum(share);
+  share = share.map(x => x / t);
+  const ex = share.map(x => T * x), mins = ex.map(Math.floor);
+  const left = T - sum(mins);
+  ex.map((x, i) => ({ i, f: x - Math.floor(x) })).sort((a, b) => b.f - a.f).slice(0, left).forEach(o => mins[o.i]++);
+  return { share, mins };
+}
+
+function allocate(list) {
+  const T = Math.round(TOTAL_HOURS * 60);
+  const cnt = GRADES.map(g => list.filter(x => Number(x.grade) === g).length);
+  const use = GRADES.map(g => Math.max(0, Math.floor(Number(LAST_MONTH_USAGE[g]) || 0)));
+  const all = sum(cnt), useAll = sum(use), hasData = all > 0 || useAll > 0;
+  const s0 = baseShare(cnt, use);
+  const ones = GRADES.map(() => 1);
+  const perk = GRADES.map(g => { const s = ACTIVE.find(x => x.grade === g); return 1 + (s ? s.pct / 100 : 0); });
+  const plain = split(s0, ones, T);
+  const withPerk = split(s0, hasData ? perk : ones, T);   // 자료가 하나도 없으면 혜택도 없음
+  return { cnt, use, all, useAll, hasData, base: plain.mins, mins: withPerk.mins, share: withPerk.share,
+           delta: withPerk.mins.map((m, i) => m - plain.mins[i]) };
+}
+
+function perkHtml(r, withResult) {
+  if (!ACTIVE.length) return '<p>지금은 특별 혜택이 없어요. 신청 수와 지난달 이용량만큼 나눠요.</p>';
+  let h = '<p class="t">특별 혜택 안내</p>' + ACTIVE.map(s =>
+    `<p>${s.grade}학년: ${s.reason} 기본 비중에 최대 ${s.pct}%를 더해요.</p>`).join('');
+  if (withResult) {
+    const gained = sum(r.delta.filter(d => d > 0));
+    h += r.hasData
+      ? `<p>혜택으로 더해진 시간은 ${fmt(gained)}이고, 이만큼은 다른 학년이 비중에 맞춰 나눠서 줄어요. 위 표에서 기본 시간과 혜택 반영분을 학년마다 볼 수 있어요.</p>`
+      : '<p>아직 자료가 없어서 혜택은 적용되지 않았어요.</p>';
+  } else {
+    h += '<p>혜택 전 시간과 혜택으로 달라진 시간은 배분 결과 탭에서 모두 공개돼요.</p>';
+  }
+  return h;
+}
+
+let current = [];
+function render() {
+  const r = allocate(current);
+  $('cnt').textContent = r.all;
+  $('tot').textContent = fmt(Math.round(TOTAL_HOURS * 60));
+  $('rows').innerHTML = GRADES.map((g, i) => {
+    const d = r.delta[i];
+    const sub = d ? `<small class="sub">기본 ${fmt(r.base[i])}, 혜택 반영 ${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}</small>` : '';
+    const useCell = r.useAll ? `${r.use[i]}명` : '-';
+    return `<tr><td class="g">${g}학년</td><td>${r.cnt[i]}명</td><td>${useCell}</td>` +
+      `<td class="r">${fmt(r.mins[i])}<small>${(Math.round(r.share[i] * 1000) / 10).toFixed(1)}%</small>${sub}</td></tr>`;
+  }).join('');
+  $('sum').textContent = fmt(sum(r.mins));
+  $('empty').textContent = !r.hasData ? '신청도 지난달 이용 기록도 아직 없어서 모든 학년에 똑같이 나눠 보여줘요.'
+    : !r.all ? '아직 신청이 없어서 지난달 이용 기록만 반영했어요.'
+    : !r.useAll ? '지난달 이용 기록이 아직 입력되지 않아서 신청 수만 반영했어요.' : '';
+  $('how').textContent = r.all && r.useAll
+    ? `계산: 학년 비중 = 신청 비중 × ${100 - usagePct}% + 지난달 이용 비중 × ${usagePct}%, 배분 시간 = 총 시간 × 학년 비중. 특별 혜택이 있으면 해당 학년 비중에 정해진 비율을 더하고 나머지 학년이 그만큼 줄어요.`
+    : '계산: 학년 비중 = 그 학년이 차지하는 신청 비율, 배분 시간 = 총 시간 × 학년 비중. 지난달 이용 기록이 입력되면 신청 수와 함께 반영돼요.';
+  $('perk-res').innerHTML = perkHtml(r, true);
+  const pf = $('perk-form');
+  pf.hidden = !ACTIVE.length;
+  pf.innerHTML = perkHtml(r, false);
+}
+
+/* ---------- 화면 ---------- */
+$('grade').innerHTML = '<option value="" disabled selected>학년을 골라 주세요</option>' +
+  GRADES.map(g => `<option value="${g}">${g}학년</option>`).join('');
+
+function setStatus(text, cls) { const s = $('status'); s.textContent = text; s.className = 'status ' + (cls || ''); }
+function showTab(which) {
+  const form = which === 'form';
+  $('p-form').hidden = !form; $('p-res').hidden = form;
+  $('tab-form').setAttribute('aria-selected', form); $('tab-res').setAttribute('aria-selected', !form);
+}
+$('tab-form').addEventListener('click', () => showTab('form'));
+$('tab-res').addEventListener('click', () => showTab('res'));
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('name').value.trim(), grade = Number($('grade').value);
+  const msg = $('msg');
+  if (!name || !grade) { msg.className = 'msg bad'; msg.textContent = '이름과 학년을 모두 적어 주세요.'; return; }
+  $('send').disabled = true; msg.className = 'msg'; msg.textContent = '보내는 중...';
+  try {
+    await backend.submit(name, grade);
+    msg.className = 'msg ok'; msg.textContent = `${grade}학년 ${name} 신청이 접수됐어요.`;
+    $('name').value = ''; $('grade').value = '';
+  } catch (err) {
+    msg.className = 'msg bad';
+    msg.textContent = err.code === 'dup' ? '이미 신청한 이름이에요.' : '신청하지 못했어요. 잠시 뒤에 다시 해 주세요.';
+  }
+  $('send').disabled = false;
+});
+
+/* ---------- 시작 ---------- */
+try {
+  if (FIREBASE_CONFIG) { backend = await firebaseBackend(FIREBASE_CONFIG); mode = 'live'; }
+  else backend = localBackend();
+  backend.subscribe(list => { current = list; render(); },
+    () => { setStatus('데이터를 불러오지 못했어요. 설정을 확인해 주세요.', 'error'); });
+  if (mode === 'live') setStatus('실시간 연결됨', 'live');
+  else setStatus('테스트 모드: 이 기기에만 저장돼요 (Firebase 연결 전)', '');
+  $('send').disabled = false;
+} catch (e) {
+  setStatus('연결하지 못했어요. 새로고침하거나 Firebase 설정을 확인해 주세요.', 'error');
+}
+render();
+</script>
+</body>
+</html>
